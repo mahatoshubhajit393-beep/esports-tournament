@@ -1,0 +1,36 @@
+
+name: Get Android Fingerprints
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fingerprint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Prepare App
+        run: |
+          mkdir app
+          unzip esports_tournament_android_source.zip -d app
+          cd app
+          flutter create --platforms=android --project-name esports_tournament .
+          flutter pub get
+
+      - name: Get SHA Fingerprints
+        working-directory: app/android
+        run: ./gradlew signingReport
+        
